@@ -11806,7 +11806,7 @@ class BrowserAgent:
         
         # Check for sensitive data in local/session storage
         for storage_type, storage_data in [('localStorage', page_info.get('local_storage', {})),
-                                          ('sessionStorage', page_info.get('session_storage', {}))]:
+                                        ('sessionStorage', page_info.get('session_storage', {}))]:
             for key, value in storage_data.items():
                 if any(sensitive in key.lower() for sensitive in ['password', 'token', 'secret', 'key']):
                     issues.append({
