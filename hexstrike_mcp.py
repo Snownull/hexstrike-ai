@@ -144,6 +144,10 @@ DEFAULT_HEXSTRIKE_SERVER = "http://127.0.0.1:8888"  # Default HexStrike server U
 DEFAULT_REQUEST_TIMEOUT = 300  # 5 minutes default timeout for API requests
 MAX_RETRIES = 3  # Maximum number of retries for connection attempts
 
+# Version information
+HEXSTRIKE_MCP_VERSION = "6.0.1"  # Version of this MCP client
+COMPATIBLE_SERVER_VERSIONS = ["6.0", "6.0.1"]  # Compatible server versions
+
 class HexStrikeClient:
     """Enhanced client for communicating with the HexStrike AI API Server"""
     
@@ -188,6 +192,69 @@ class HexStrikeClient:
             error_msg = f"Failed to establish connection to HexStrike AI API Server at {server_url} after {MAX_RETRIES} attempts"
             logger.error(error_msg)
             # We'll continue anyway to allow the MCP server to start, but tools will likely fail
+    
+    def log_tool_success(self, tool_name: str, target: str = "", additional_info: str = "") -> None:
+        """
+        Standard success logging for tools.
+        
+        Args:
+            tool_name: Name of the tool that succeeded
+            target: Target that was processed (optional)
+            additional_info: Additional information to log (optional)
+        """
+        target_str = f" for {target}" if target else ""
+        info_str = f" - {additional_info}" if additional_info else ""
+        logger.info(f"{HexStrikeColors.SUCCESS}✅ {tool_name} completed successfully{target_str}{info_str}{HexStrikeColors.RESET}")
+    
+    def log_tool_error(self, tool_name: str, target: str = "", error_msg: str = "") -> None:
+        """
+        Standard error logging for tools.
+        
+        Args:
+            tool_name: Name of the tool that failed
+            target: Target that was being processed (optional)
+            error_msg: Additional error message (optional)
+        """
+        target_str = f" for {target}" if target else ""
+        error_str = f": {error_msg}" if error_msg else ""
+        logger.error(f"{HexStrikeColors.ERROR}❌ {tool_name} failed{target_str}{error_str}{HexStrikeColors.RESET}")
+    
+    def log_tool_start(self, tool_name: str, target: str = "", additional_info: str = "") -> None:
+        """
+        Standard start logging for tools.
+        
+        Args:
+            tool_name: Name of the tool being started
+            target: Target being processed (optional)  
+            additional_info: Additional information to log (optional)
+        """
+        target_str = f": {target}" if target else ""
+        info_str = f" - {additional_info}" if additional_info else ""
+        logger.info(f"{HexStrikeColors.ELECTRIC_PURPLE}🔧 Starting {tool_name}{target_str}{info_str}{HexStrikeColors.RESET}")
+    
+    def check_server_compatibility(self) -> bool:
+        """
+        Check if the server version is compatible with this MCP client.
+        
+        Returns:
+            True if compatible, False otherwise
+        """
+        try:
+            health_response = self.safe_get("health")
+            if health_response.get("success", True):  # Assume success if no explicit success field
+                server_version = health_response.get("version", "unknown")
+                if server_version in COMPATIBLE_SERVER_VERSIONS:
+                    logger.info(f"{HexStrikeColors.SUCCESS}✅ Server version {server_version} is compatible{HexStrikeColors.RESET}")
+                    return True
+                else:
+                    logger.warning(f"{HexStrikeColors.WARNING}⚠️  Server version {server_version} may not be fully compatible. Expected: {COMPATIBLE_SERVER_VERSIONS}{HexStrikeColors.RESET}")
+                    return False
+            else:
+                logger.warning(f"{HexStrikeColors.WARNING}⚠️  Could not determine server version{HexStrikeColors.RESET}")
+                return False
+        except Exception as e:
+            logger.error(f"{HexStrikeColors.ERROR}❌ Version check failed: {str(e)}{HexStrikeColors.RESET}")
+            return False
         
     def safe_get(self, endpoint: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
@@ -300,14 +367,14 @@ def setup_mcp_server(hexstrike_client: HexStrikeClient) -> FastMCP:
             "ports": ports,
             "additional_args": additional_args
         }
-        logger.info(f"{HexStrikeColors.FIRE_RED}🔍 Initiating Nmap scan: {target}{HexStrikeColors.RESET}")
+        hexstrike_client.log_tool_start("Nmap scan", target)
         
         # Use enhanced error handling by default
         data["use_recovery"] = True
         result = hexstrike_client.safe_post("api/tools/nmap", data)
         
         if result.get("success"):
-            logger.info(f"{HexStrikeColors.SUCCESS}✅ Nmap scan completed successfully for {target}{HexStrikeColors.RESET}")
+            hexstrike_client.log_tool_success("Nmap scan", target)
             
             # Check for recovery information
             if result.get("recovery_info", {}).get("recovery_applied"):
@@ -315,7 +382,7 @@ def setup_mcp_server(hexstrike_client: HexStrikeClient) -> FastMCP:
                 attempts = recovery_info.get("attempts_made", 1)
                 logger.info(f"{HexStrikeColors.HIGHLIGHT_YELLOW} Recovery applied: {attempts} attempts made {HexStrikeColors.RESET}")
         else:
-            logger.error(f"{HexStrikeColors.ERROR}❌ Nmap scan failed for {target}{HexStrikeColors.RESET}")
+            hexstrike_client.log_tool_error("Nmap scan", target)
             
             # Check for human escalation
             if result.get("human_escalation"):
@@ -1970,12 +2037,12 @@ def setup_mcp_server(hexstrike_client: HexStrikeClient) -> FastMCP:
             "min_len": min_len,
             "additional_args": additional_args
         }
-        logger.info(f"🔧 Starting Strings extraction: {file_path}")
+        hexstrike_client.log_tool_start("Strings extraction", file_path)
         result = hexstrike_client.safe_post("api/tools/strings", data)
         if result.get("success"):
-            logger.info(f"✅ Strings extraction completed for {file_path}")
+            hexstrike_client.log_tool_success("Strings extraction", file_path)
         else:
-            logger.error(f"❌ Strings extraction failed for {file_path}")
+            hexstrike_client.log_tool_error("Strings extraction", file_path)
         return result
 
     @mcp.tool()
@@ -5335,7 +5402,7 @@ def setup_mcp_server(hexstrike_client: HexStrikeClient) -> FastMCP:
             if error_counts:
                 logger.info(f"{HexStrikeColors.HIGHLIGHT_BLUE} ERROR BREAKDOWN {HexStrikeColors.RESET}")
                 for error_type, count in error_counts.items():
-                                          logger.info(f"  {HexStrikeColors.FIRE_RED}{error_type}: {count}{HexStrikeColors.RESET}")
+                    logger.info(f"  {HexStrikeColors.FIRE_RED}{error_type}: {count}{HexStrikeColors.RESET}")
         else:
             logger.error(f"{HexStrikeColors.ERROR}❌ Failed to retrieve error statistics{HexStrikeColors.RESET}")
         
@@ -5392,6 +5459,7 @@ def parse_args():
     parser.add_argument("--timeout", type=int, default=DEFAULT_REQUEST_TIMEOUT,
                       help=f"Request timeout in seconds (default: {DEFAULT_REQUEST_TIMEOUT})")
     parser.add_argument("--debug", action="store_true", help="Enable debug logging")
+    parser.add_argument("--version", action="version", version=f"HexStrike AI MCP Client v{HEXSTRIKE_MCP_VERSION}")
     return parser.parse_args()
 
 def main():
@@ -5404,7 +5472,7 @@ def main():
         logger.debug("🔍 Debug logging enabled")
     
     # MCP compatibility: No banner output to avoid JSON parsing issues
-    logger.info(f"🚀 Starting HexStrike AI MCP Client v6.0")
+    logger.info(f"🚀 Starting HexStrike AI MCP Client v{HEXSTRIKE_MCP_VERSION}")
     logger.info(f"🔗 Connecting to: {args.server}")
     
     try:
@@ -5420,6 +5488,10 @@ def main():
             logger.info(f"🎯 Successfully connected to HexStrike AI API server at {args.server}")
             logger.info(f"🏥 Server health status: {health['status']}")
             logger.info(f"📊 Version: {health.get('version', 'unknown')}")
+            
+            # Check version compatibility
+            hexstrike_client.check_server_compatibility()
+            
             if not health.get("all_essential_tools_available", False):
                 logger.warning("⚠️  Not all essential tools are available on the HexStrike server")
                 missing_tools = [tool for tool, available in health.get("tools_status", {}).items() if not available]
