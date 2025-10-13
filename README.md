@@ -189,11 +189,32 @@ sudo apt install nikto sqlmap wpscan arjun paramspider dalfox wafw00f
 
 # Password & Authentication
 sudo apt install hydra john hashcat medusa patator crackmapexec
-sudo apt install evil-winrm hash-identifier ophcrack
+sudo apt install evil-winrm hash-identifier ophcrack cewl
 
 # Binary Analysis & Reverse Engineering
 sudo apt install gdb radare2 binwalk ghidra checksec strings objdump
 sudo apt install volatility3 foremost steghide exiftool
+```
+
+**Advanced Kali Linux Tools:**
+```bash
+# Wireless Security
+sudo apt install aircrack-ng reaver wifite bettercap kismet fern-wifi-cracker
+sudo apt install pixiewps wash
+
+# Network Analysis & MITM
+sudo apt install wireshark tshark tcpdump ettercap-text-only dsniff yersinia
+sudo apt install mitmproxy proxychains tor
+
+# Exploitation & Post-Exploitation
+sudo apt install exploitdb searchsploit beef-xss set weevely chisel
+sudo apt install metasploit-framework
+
+# Database Assessment
+sudo apt install sqlninja bbqsql redis-tools mongodb-clients
+
+# OSINT & Reconnaissance
+sudo apt install maltego spiderfoot recon-ng shodan
 ```
 
 **Cloud Security Tools:**
@@ -288,7 +309,25 @@ Configure VS Code settings in `.vscode/settings.json`:
 
 ### Security Tools Arsenal
 
-**150+ Professional Security Tools:**
+**180+ Professional Security Tools:**
+
+<details>
+<summary><b>📡 Wireless Security & Network Analysis (12+ Tools)</b></summary>
+
+- **Aircrack-ng** - Complete wireless network security assessment suite
+- **Reaver** - WPS brute force attack tool with Pixie Dust support
+- **Wifite** - Automated wireless network attack tool with intelligent targeting
+- **Bettercap** - Network attack and monitoring framework with MITM capabilities
+- **TShark** - Wireshark command-line network protocol analyzer
+- **Tcpdump** - Command-line packet analyzer with BPF filtering
+- **Ettercap** - Comprehensive MITM attack tool for network security testing
+- **Kismet** - Wireless network detector and packet sniffer
+- **PixieWPS** - WPS Pixie Dust attack tool
+- **Wash** - WPS enabled access points scanner
+- **Fern WiFi Cracker** - GUI-based wireless security auditing tool
+- **Scapy** - Interactive packet manipulation and analysis framework
+
+</details>
 
 <details>
 <summary><b>🔍 Network Reconnaissance & Scanning (25+ Tools)</b></summary>
@@ -303,7 +342,7 @@ Configure VS Code settings in `.vscode/settings.json`:
 - **DNSEnum** - DNS information gathering and subdomain brute forcing
 - **TheHarvester** - Email and subdomain harvesting from multiple sources
 - **ARP-Scan** - Network discovery using ARP requests
-- **NBTScan** - NetBIOS name scanning and enumeration
+- **NBTScan** - NetBIOSname scanning and enumeration
 - **RPCClient** - RPC enumeration and null session testing
 - **Enum4linux** - SMB enumeration with user, group, and share discovery
 - **Enum4linux-ng** - Advanced SMB enumeration with enhanced logging
@@ -351,6 +390,9 @@ Configure VS Code settings in `.vscode/settings.json`:
 - **Commix** - Command injection exploitation tool with automated detection
 - **NoSQLMap** - NoSQL injection testing for MongoDB, CouchDB, etc.
 - **Tplmap** - Server-side template injection exploitation tool
+- **BeEF-XSS** - Browser Exploitation Framework for advanced XSS attacks
+- **Mitmproxy** - Interactive TLS-capable HTTP/HTTPS proxy
+- **Proxychains** - Proxy chains for anonymity and security testing
 
 **🌐 Advanced Browser Agent:**
 - **Headless Chrome Automation** - Full Chrome browser automation with Selenium
@@ -367,7 +409,7 @@ Configure VS Code settings in `.vscode/settings.json`:
 </details>
 
 <details>
-<summary><b>🔐 Authentication & Password Security (12+ Tools)</b></summary>
+<summary><b>🔐 Authentication & Password Security (15+ Tools)</b></summary>
 
 - **Hydra** - Network login cracker supporting 50+ protocols
 - **John the Ripper** - Advanced password hash cracking with custom rules
@@ -381,6 +423,9 @@ Configure VS Code settings in `.vscode/settings.json`:
 - **HashID** - Advanced hash algorithm identifier with confidence scoring
 - **CrackStation** - Online hash lookup integration
 - **Ophcrack** - Windows password cracker using rainbow tables
+- **CeWL** - Custom wordlist generator from websites
+- **RainbowCrack** - Rainbow table password cracking tool
+- **SAMDump2** - Windows password dump utility
 
 </details>
 
@@ -472,7 +517,7 @@ Configure VS Code settings in `.vscode/settings.json`:
 </details>
 
 <details>
-<summary><b>🔥 Bug Bounty & OSINT Arsenal (20+ Tools)</b></summary>
+<summary><b>🔥 Bug Bounty & OSINT Arsenal (25+ Tools)</b></summary>
 
 - **Amass** - Advanced subdomain enumeration and OSINT gathering
 - **Subfinder** - Fast passive subdomain discovery with API integration
@@ -494,6 +539,26 @@ Configure VS Code settings in `.vscode/settings.json`:
 - **Have I Been Pwned** - Breach data analysis and credential exposure
 - **Pipl** - People search engine integration for identity investigation
 - **TruffleHog** - Git repository secret scanning with entropy analysis
+- **SearchSploit** - Exploit database search and discovery tool
+- **CeWL** - Custom wordlist generator from website content
+
+</details>
+
+<details>
+<summary><b>⚔️ Exploitation & Post-Exploitation Tools (15+ Tools)</b></summary>
+
+- **Metasploit Framework** - Comprehensive exploitation framework with 2000+ exploits
+- **MSFVenom** - Metasploit payload generator with advanced encoding
+- **SearchSploit** - Exploit database search tool with offline access
+- **BeEF-XSS** - Browser Exploitation Framework for XSS attacks
+- **Social-Engineer Toolkit (SET)** - Social engineering attack framework
+- **Weevely** - Web shell generation and management tool
+- **Chisel** - Fast TCP/UDP tunneling over HTTP for pivoting
+- **Ligolo** - Advanced reverse tunneling tool for penetration testing
+- **Powercat** - PowerShell-based reverse shell and file transfer
+- **Empire/Starkiller** - Post-exploitation framework with C2 capabilities
+- **SQLNinja** - SQL Server exploitation and takeover tool
+- **NoSQL Injection Tools** - MongoDB, CouchDB, Redis testing utilities
 
 </details>
 

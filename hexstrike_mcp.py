@@ -5382,6 +5382,764 @@ def setup_mcp_server(hexstrike_client: HexStrikeClient) -> FastMCP:
         
         return result
 
+    # ============================================================================
+    # WIRELESS SECURITY TOOLS
+    # ============================================================================
+    
+    @mcp.tool()
+    def aircrack_ng(action: str, interface: str = "", capture_file: str = "", 
+                   bssid: str = "", wordlist: str = "/usr/share/wordlists/rockyou.txt",
+                   channel: str = "", essid: str = "", additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Aircrack-ng suite for wireless network security assessment.
+        
+        Args:
+            action: Action to perform (crack, monitor, deauth, replay, aireplay, airodump)
+            interface: Wireless interface to use
+            capture_file: Path to capture file for cracking
+            bssid: Target access point BSSID
+            wordlist: Wordlist for password cracking
+            channel: Wireless channel to monitor
+            essid: Target network ESSID
+            additional_args: Additional Aircrack-ng arguments
+            
+        Returns:
+            Wireless security assessment results
+        """
+        data = {
+            "action": action,
+            "interface": interface,
+            "capture_file": capture_file,
+            "bssid": bssid,
+            "wordlist": wordlist,
+            "channel": channel,
+            "essid": essid,
+            "additional_args": additional_args
+        }
+        logger.info(f"📡 Starting Aircrack-ng {action}: {interface or capture_file}")
+        result = hexstrike_client.safe_post("api/tools/aircrack-ng", data)
+        if result.get("success"):
+            logger.info(f"✅ Aircrack-ng {action} completed")
+        else:
+            logger.error(f"❌ Aircrack-ng {action} failed")
+        return result
+    
+    @mcp.tool()
+    def reaver_wps_attack(interface: str, bssid: str, channel: str = "", 
+                         delay: int = 1, timeout: int = 300, additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Reaver for WPS brute force attacks on wireless networks.
+        
+        Args:
+            interface: Monitor mode interface
+            bssid: Target access point BSSID
+            channel: Target channel
+            delay: Delay between PIN attempts
+            timeout: Attack timeout in seconds
+            additional_args: Additional Reaver arguments
+            
+        Returns:
+            WPS attack results with recovered credentials
+        """
+        data = {
+            "interface": interface,
+            "bssid": bssid,
+            "channel": channel,
+            "delay": delay,
+            "timeout": timeout,
+            "additional_args": additional_args
+        }
+        logger.info(f"🔓 Starting Reaver WPS attack on {bssid}")
+        result = hexstrike_client.safe_post("api/tools/reaver", data)
+        if result.get("success"):
+            logger.info(f"✅ Reaver attack completed")
+        else:
+            logger.error(f"❌ Reaver attack failed")
+        return result
+    
+    @mcp.tool()
+    def wifite_automated_attack(interface: str = "", targets: str = "", 
+                               attack_wep: bool = True, attack_wpa: bool = True,
+                               attack_wps: bool = True, wordlist: str = "",
+                               additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Wifite for automated wireless network attacks.
+        
+        Args:
+            interface: Wireless interface to use
+            targets: Specific target BSSIDs (comma-separated)
+            attack_wep: Enable WEP attacks
+            attack_wpa: Enable WPA/WPA2 attacks
+            attack_wps: Enable WPS attacks
+            wordlist: Custom wordlist path
+            additional_args: Additional Wifite arguments
+            
+        Returns:
+            Automated wireless attack results
+        """
+        data = {
+            "interface": interface,
+            "targets": targets,
+            "attack_wep": attack_wep,
+            "attack_wpa": attack_wpa,
+            "attack_wps": attack_wps,
+            "wordlist": wordlist,
+            "additional_args": additional_args
+        }
+        logger.info(f"⚡ Starting Wifite automated attack on interface {interface}")
+        result = hexstrike_client.safe_post("api/tools/wifite", data)
+        if result.get("success"):
+            logger.info(f"✅ Wifite attack completed")
+        else:
+            logger.error(f"❌ Wifite attack failed")
+        return result
+    
+    @mcp.tool()
+    def bettercap_framework(interface: str, action: str = "net.probe", 
+                           target: str = "", caplet: str = "",
+                           additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Bettercap network attack and monitoring framework.
+        
+        Args:
+            interface: Network interface to use
+            action: Bettercap action (net.probe, net.recon, arp.spoof, dhcp6.spoof, etc.)
+            target: Target IP address or range
+            caplet: Caplet script to execute
+            additional_args: Additional Bettercap arguments
+            
+        Returns:
+            Network attack and monitoring results
+        """
+        data = {
+            "interface": interface,
+            "action": action,
+            "target": target,
+            "caplet": caplet,
+            "additional_args": additional_args
+        }
+        logger.info(f"🎯 Starting Bettercap {action} on interface {interface}")
+        result = hexstrike_client.safe_post("api/tools/bettercap", data)
+        if result.get("success"):
+            logger.info(f"✅ Bettercap {action} completed")
+        else:
+            logger.error(f"❌ Bettercap {action} failed")
+        return result
+
+    # ============================================================================
+    # NETWORK ANALYSIS & PACKET CAPTURE TOOLS
+    # ============================================================================
+    
+    @mcp.tool()
+    def tshark_capture(interface: str = "", capture_file: str = "", 
+                      read_file: str = "", display_filter: str = "",
+                      capture_filter: str = "", packet_count: int = 0,
+                      duration: int = 0, output_format: str = "json",
+                      additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute TShark (Wireshark CLI) for network protocol analysis.
+        
+        Args:
+            interface: Network interface to capture from
+            capture_file: Output capture file path
+            read_file: Read from existing capture file
+            display_filter: Wireshark display filter
+            capture_filter: BPF capture filter
+            packet_count: Number of packets to capture (0 = unlimited)
+            duration: Capture duration in seconds (0 = unlimited)
+            output_format: Output format (json, pdml, psml, text)
+            additional_args: Additional TShark arguments
+            
+        Returns:
+            Network protocol analysis results
+        """
+        data = {
+            "interface": interface,
+            "capture_file": capture_file,
+            "read_file": read_file,
+            "display_filter": display_filter,
+            "capture_filter": capture_filter,
+            "packet_count": packet_count,
+            "duration": duration,
+            "output_format": output_format,
+            "additional_args": additional_args
+        }
+        logger.info(f"📊 Starting TShark capture/analysis")
+        result = hexstrike_client.safe_post("api/tools/tshark", data)
+        if result.get("success"):
+            logger.info(f"✅ TShark analysis completed")
+        else:
+            logger.error(f"❌ TShark analysis failed")
+        return result
+    
+    @mcp.tool()
+    def tcpdump_capture(interface: str = "", capture_file: str = "",
+                       read_file: str = "", filter_expression: str = "",
+                       packet_count: int = 0, verbose: bool = False,
+                       additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute tcpdump for command-line packet analysis.
+        
+        Args:
+            interface: Network interface to capture from
+            capture_file: Output capture file path (.pcap)
+            read_file: Read from existing capture file
+            filter_expression: BPF filter expression
+            packet_count: Number of packets to capture (0 = unlimited)
+            verbose: Enable verbose output
+            additional_args: Additional tcpdump arguments
+            
+        Returns:
+            Packet capture and analysis results
+        """
+        data = {
+            "interface": interface,
+            "capture_file": capture_file,
+            "read_file": read_file,
+            "filter_expression": filter_expression,
+            "packet_count": packet_count,
+            "verbose": verbose,
+            "additional_args": additional_args
+        }
+        logger.info(f"🔍 Starting tcpdump capture")
+        result = hexstrike_client.safe_post("api/tools/tcpdump", data)
+        if result.get("success"):
+            logger.info(f"✅ tcpdump capture completed")
+        else:
+            logger.error(f"❌ tcpdump capture failed")
+        return result
+    
+    @mcp.tool()
+    def ettercap_mitm(interface: str, targets: str = "", mitm_mode: str = "arp",
+                     filters: str = "", plugin: str = "", additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Ettercap for man-in-the-middle attacks and network security testing.
+        
+        Args:
+            interface: Network interface to use
+            targets: Target specification (TARGET1/NETMASK/PORT//TARGET2/NETMASK/PORT)
+            mitm_mode: MITM attack mode (arp, icmp, dhcp, port)
+            filters: Ettercap filter file to apply
+            plugin: Plugin to activate
+            additional_args: Additional Ettercap arguments
+            
+        Returns:
+            MITM attack results and captured data
+        """
+        data = {
+            "interface": interface,
+            "targets": targets,
+            "mitm_mode": mitm_mode,
+            "filters": filters,
+            "plugin": plugin,
+            "additional_args": additional_args
+        }
+        logger.info(f"🕵️ Starting Ettercap MITM attack on {interface}")
+        result = hexstrike_client.safe_post("api/tools/ettercap", data)
+        if result.get("success"):
+            logger.info(f"✅ Ettercap MITM completed")
+        else:
+            logger.error(f"❌ Ettercap MITM failed")
+        return result
+
+    # ============================================================================
+    # EXPLOITATION & POST-EXPLOITATION TOOLS
+    # ============================================================================
+    
+    @mcp.tool()
+    def searchsploit_query(query: str, exact: bool = False, json_output: bool = True,
+                          exclude: str = "", case_sensitive: bool = False,
+                          additional_args: str = "") -> Dict[str, Any]:
+        """
+        Search the Exploit Database using searchsploit.
+        
+        Args:
+            query: Search term (software name, CVE, etc.)
+            exact: Exact match search
+            json_output: Return results in JSON format
+            exclude: Terms to exclude from search
+            case_sensitive: Enable case-sensitive search
+            additional_args: Additional searchsploit arguments
+            
+        Returns:
+            Exploit search results with paths and details
+        """
+        data = {
+            "query": query,
+            "exact": exact,
+            "json_output": json_output,
+            "exclude": exclude,
+            "case_sensitive": case_sensitive,
+            "additional_args": additional_args
+        }
+        logger.info(f"🔎 Searching exploit database for: {query}")
+        result = hexstrike_client.safe_post("api/tools/searchsploit", data)
+        if result.get("success"):
+            exploit_count = len(result.get("exploits", []))
+            logger.info(f"✅ Found {exploit_count} exploits")
+        else:
+            logger.error(f"❌ Searchsploit query failed")
+        return result
+    
+    @mcp.tool()
+    def beef_xss_framework(action: str = "start", hook_url: str = "",
+                          target: str = "", payload: str = "",
+                          additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute BeEF (Browser Exploitation Framework) for advanced XSS attacks.
+        
+        Args:
+            action: Action to perform (start, stop, status, hook, execute)
+            hook_url: BeEF hook URL to inject
+            target: Target browser/session ID
+            payload: Command/module to execute
+            additional_args: Additional BeEF arguments
+            
+        Returns:
+            Browser exploitation framework results
+        """
+        data = {
+            "action": action,
+            "hook_url": hook_url,
+            "target": target,
+            "payload": payload,
+            "additional_args": additional_args
+        }
+        logger.info(f"🥩 Starting BeEF XSS framework action: {action}")
+        result = hexstrike_client.safe_post("api/tools/beef-xss", data)
+        if result.get("success"):
+            logger.info(f"✅ BeEF {action} completed")
+        else:
+            logger.error(f"❌ BeEF {action} failed")
+        return result
+    
+    @mcp.tool()
+    def social_engineer_toolkit(attack_vector: str, payload_type: str = "",
+                               target: str = "", listener_ip: str = "",
+                               listener_port: int = 443, additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Social-Engineer Toolkit (SET) for social engineering attacks.
+        
+        Args:
+            attack_vector: Attack vector (spear-phishing, website, infectious_media, etc.)
+            payload_type: Payload type for attack
+            target: Target email or URL
+            listener_ip: IP for reverse connection
+            listener_port: Port for reverse connection
+            additional_args: Additional SET arguments
+            
+        Returns:
+            Social engineering attack results
+        """
+        data = {
+            "attack_vector": attack_vector,
+            "payload_type": payload_type,
+            "target": target,
+            "listener_ip": listener_ip,
+            "listener_port": listener_port,
+            "additional_args": additional_args
+        }
+        logger.info(f"🎭 Starting SET attack vector: {attack_vector}")
+        result = hexstrike_client.safe_post("api/tools/set", data)
+        if result.get("success"):
+            logger.info(f"✅ SET attack completed")
+        else:
+            logger.error(f"❌ SET attack failed")
+        return result
+
+    # ============================================================================
+    # WEB PROXY & ANONYMITY TOOLS
+    # ============================================================================
+    
+    @mcp.tool()
+    def mitmproxy_intercept(mode: str = "regular", listen_port: int = 8080,
+                           target_host: str = "", save_file: str = "",
+                           script: str = "", additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute mitmproxy for interactive TLS-capable HTTP/HTTPS proxy.
+        
+        Args:
+            mode: Proxy mode (regular, transparent, reverse, upstream, socks)
+            listen_port: Port to listen on
+            target_host: Target host for reverse proxy mode
+            save_file: File to save captured traffic
+            script: Python script for traffic manipulation
+            additional_args: Additional mitmproxy arguments
+            
+        Returns:
+            Proxy interception results and captured traffic
+        """
+        data = {
+            "mode": mode,
+            "listen_port": listen_port,
+            "target_host": target_host,
+            "save_file": save_file,
+            "script": script,
+            "additional_args": additional_args
+        }
+        logger.info(f"🔀 Starting mitmproxy on port {listen_port}")
+        result = hexstrike_client.safe_post("api/tools/mitmproxy", data)
+        if result.get("success"):
+            logger.info(f"✅ mitmproxy started successfully")
+        else:
+            logger.error(f"❌ mitmproxy failed to start")
+        return result
+    
+    @mcp.tool()
+    def proxychains_execute(command: str, proxy_config: str = "/etc/proxychains.conf",
+                           quiet: bool = False, additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute commands through proxychains for anonymity.
+        
+        Args:
+            command: Command to execute through proxy chain
+            proxy_config: Path to proxychains configuration file
+            quiet: Suppress proxychains output
+            additional_args: Additional proxychains arguments
+            
+        Returns:
+            Command execution results through proxy chain
+        """
+        data = {
+            "command": command,
+            "proxy_config": proxy_config,
+            "quiet": quiet,
+            "additional_args": additional_args
+        }
+        logger.info(f"🔗 Executing command through proxychains: {command}")
+        result = hexstrike_client.safe_post("api/tools/proxychains", data)
+        if result.get("success"):
+            logger.info(f"✅ Proxychains execution completed")
+        else:
+            logger.error(f"❌ Proxychains execution failed")
+        return result
+
+    # ============================================================================
+    # DATABASE ASSESSMENT TOOLS
+    # ============================================================================
+    
+    @mcp.tool()
+    def sqlninja_attack(target: str, database_type: str = "mssql", 
+                       test_mode: bool = True, fingerprint: bool = True,
+                       upload_file: str = "", additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute sqlninja for Microsoft SQL Server exploitation.
+        
+        Args:
+            target: Target URL or host
+            database_type: Database type (mssql by default)
+            test_mode: Run in test mode first
+            fingerprint: Perform database fingerprinting
+            upload_file: File to upload via SQL injection
+            additional_args: Additional sqlninja arguments
+            
+        Returns:
+            SQL Server exploitation results
+        """
+        data = {
+            "target": target,
+            "database_type": database_type,
+            "test_mode": test_mode,
+            "fingerprint": fingerprint,
+            "upload_file": upload_file,
+            "additional_args": additional_args
+        }
+        logger.info(f"💉 Starting sqlninja attack on {target}")
+        result = hexstrike_client.safe_post("api/tools/sqlninja", data)
+        if result.get("success"):
+            logger.info(f"✅ sqlninja attack completed")
+        else:
+            logger.error(f"❌ sqlninja attack failed")
+        return result
+    
+    @mcp.tool()
+    def nosql_injection_test(target: str, database_type: str = "mongodb",
+                            attack_type: str = "injection", payload: str = "",
+                            additional_args: str = "") -> Dict[str, Any]:
+        """
+        Test for NoSQL injection vulnerabilities in MongoDB, CouchDB, etc.
+        
+        Args:
+            target: Target URL or connection string
+            database_type: NoSQL database type (mongodb, couchdb, redis)
+            attack_type: Attack type (injection, timing, boolean)
+            payload: Custom injection payload
+            additional_args: Additional testing arguments
+            
+        Returns:
+            NoSQL injection test results
+        """
+        data = {
+            "target": target,
+            "database_type": database_type,
+            "attack_type": attack_type,
+            "payload": payload,
+            "additional_args": additional_args
+        }
+        logger.info(f"🔓 Testing NoSQL injection on {target}")
+        result = hexstrike_client.safe_post("api/tools/nosql-injection", data)
+        if result.get("success"):
+            logger.info(f"✅ NoSQL injection test completed")
+        else:
+            logger.error(f"❌ NoSQL injection test failed")
+        return result
+
+    # ============================================================================
+    # PASSWORD CRACKING & HASH TOOLS
+    # ============================================================================
+    
+    @mcp.tool()
+    def cewl_wordlist_generator(url: str, depth: int = 2, min_word_length: int = 3,
+                               output_file: str = "", email_harvest: bool = True,
+                               additional_args: str = "") -> Dict[str, Any]:
+        """
+        Generate custom wordlists from websites using CeWL.
+        
+        Args:
+            url: Target URL to spider
+            depth: Spider depth
+            min_word_length: Minimum word length
+            output_file: Output wordlist file
+            email_harvest: Harvest email addresses
+            additional_args: Additional CeWL arguments
+            
+        Returns:
+            Generated wordlist and statistics
+        """
+        data = {
+            "url": url,
+            "depth": depth,
+            "min_word_length": min_word_length,
+            "output_file": output_file,
+            "email_harvest": email_harvest,
+            "additional_args": additional_args
+        }
+        logger.info(f"📝 Generating custom wordlist from {url}")
+        result = hexstrike_client.safe_post("api/tools/cewl", data)
+        if result.get("success"):
+            word_count = result.get("word_count", 0)
+            logger.info(f"✅ Generated wordlist with {word_count} words")
+        else:
+            logger.error(f"❌ CeWL wordlist generation failed")
+        return result
+    
+    @mcp.tool()
+    def rainbowcrack_attack(hash_file: str, rainbow_table: str, 
+                           hash_algorithm: str = "lm", additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute RainbowCrack for rainbow table password cracking.
+        
+        Args:
+            hash_file: File containing password hashes
+            rainbow_table: Path to rainbow table
+            hash_algorithm: Hash algorithm (lm, ntlm, md5, sha1)
+            additional_args: Additional RainbowCrack arguments
+            
+        Returns:
+            Password cracking results
+        """
+        data = {
+            "hash_file": hash_file,
+            "rainbow_table": rainbow_table,
+            "hash_algorithm": hash_algorithm,
+            "additional_args": additional_args
+        }
+        logger.info(f"🌈 Starting RainbowCrack attack")
+        result = hexstrike_client.safe_post("api/tools/rainbowcrack", data)
+        if result.get("success"):
+            logger.info(f"✅ RainbowCrack attack completed")
+        else:
+            logger.error(f"❌ RainbowCrack attack failed")
+        return result
+
+    # ============================================================================
+    # POST-EXPLOITATION & TUNNELING TOOLS
+    # ============================================================================
+    
+    @mcp.tool()
+    def weevely_webshell(action: str = "generate", url: str = "", 
+                        password: str = "", output_file: str = "",
+                        command: str = "", additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Weevely for web shell generation and management.
+        
+        Args:
+            action: Action to perform (generate, connect, execute)
+            url: Target webshell URL
+            password: Webshell password
+            output_file: Output file for generated webshell
+            command: Command to execute on webshell
+            additional_args: Additional Weevely arguments
+            
+        Returns:
+            Webshell operation results
+        """
+        data = {
+            "action": action,
+            "url": url,
+            "password": password,
+            "output_file": output_file,
+            "command": command,
+            "additional_args": additional_args
+        }
+        logger.info(f"🕸️ Starting Weevely {action}")
+        result = hexstrike_client.safe_post("api/tools/weevely", data)
+        if result.get("success"):
+            logger.info(f"✅ Weevely {action} completed")
+        else:
+            logger.error(f"❌ Weevely {action} failed")
+        return result
+    
+    @mcp.tool()
+    def chisel_tunnel(mode: str = "client", server: str = "", 
+                     local_port: int = 0, remote: str = "",
+                     additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Chisel for fast TCP/UDP tunneling over HTTP.
+        
+        Args:
+            mode: Operation mode (client, server)
+            server: Chisel server address
+            local_port: Local port to forward
+            remote: Remote address and port specification
+            additional_args: Additional Chisel arguments
+            
+        Returns:
+            Tunnel operation results
+        """
+        data = {
+            "mode": mode,
+            "server": server,
+            "local_port": local_port,
+            "remote": remote,
+            "additional_args": additional_args
+        }
+        logger.info(f"🔧 Starting Chisel tunnel in {mode} mode")
+        result = hexstrike_client.safe_post("api/tools/chisel", data)
+        if result.get("success"):
+            logger.info(f"✅ Chisel tunnel established")
+        else:
+            logger.error(f"❌ Chisel tunnel failed")
+        return result
+
+    # ============================================================================
+    # OSINT & RECONNAISSANCE TOOLS
+    # ============================================================================
+    
+    @mcp.tool()
+    def maltego_transform(transform: str, entity: str, additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Maltego transforms for OSINT and link analysis.
+        
+        Args:
+            transform: Transform name to execute
+            entity: Entity value to transform
+            additional_args: Additional Maltego arguments
+            
+        Returns:
+            Transform results with discovered entities
+        """
+        data = {
+            "transform": transform,
+            "entity": entity,
+            "additional_args": additional_args
+        }
+        logger.info(f"🔗 Executing Maltego transform: {transform}")
+        result = hexstrike_client.safe_post("api/tools/maltego", data)
+        if result.get("success"):
+            logger.info(f"✅ Maltego transform completed")
+        else:
+            logger.error(f"❌ Maltego transform failed")
+        return result
+    
+    @mcp.tool()
+    def spiderfoot_osint(target: str, modules: str = "all", 
+                        output_format: str = "json", additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute SpiderFoot for automated OSINT gathering.
+        
+        Args:
+            target: Target domain, IP, or entity
+            modules: Modules to run (all, passive, active, or specific modules)
+            output_format: Output format (json, csv, html)
+            additional_args: Additional SpiderFoot arguments
+            
+        Returns:
+            OSINT gathering results with discovered information
+        """
+        data = {
+            "target": target,
+            "modules": modules,
+            "output_format": output_format,
+            "additional_args": additional_args
+        }
+        logger.info(f"🕷️ Starting SpiderFoot OSINT on {target}")
+        result = hexstrike_client.safe_post("api/tools/spiderfoot", data)
+        if result.get("success"):
+            logger.info(f"✅ SpiderFoot OSINT completed")
+        else:
+            logger.error(f"❌ SpiderFoot OSINT failed")
+        return result
+    
+    @mcp.tool()
+    def recon_ng_framework(workspace: str, target: str = "", module: str = "",
+                          additional_args: str = "") -> Dict[str, Any]:
+        """
+        Execute Recon-ng web reconnaissance framework.
+        
+        Args:
+            workspace: Recon-ng workspace name
+            target: Target domain or entity
+            module: Specific module to run
+            additional_args: Additional Recon-ng arguments
+            
+        Returns:
+            Reconnaissance results from Recon-ng
+        """
+        data = {
+            "workspace": workspace,
+            "target": target,
+            "module": module,
+            "additional_args": additional_args
+        }
+        logger.info(f"🔍 Starting Recon-ng on workspace {workspace}")
+        result = hexstrike_client.safe_post("api/tools/recon-ng", data)
+        if result.get("success"):
+            logger.info(f"✅ Recon-ng completed")
+        else:
+            logger.error(f"❌ Recon-ng failed")
+        return result
+    
+    @mcp.tool()
+    def shodan_search(query: str, facets: str = "", limit: int = 100,
+                     additional_args: str = "") -> Dict[str, Any]:
+        """
+        Search Shodan for Internet-connected devices and services.
+        
+        Args:
+            query: Shodan search query
+            facets: Facets to retrieve (country, org, port, etc.)
+            limit: Maximum number of results
+            additional_args: Additional Shodan CLI arguments
+            
+        Returns:
+            Shodan search results with discovered hosts and services
+        """
+        data = {
+            "query": query,
+            "facets": facets,
+            "limit": limit,
+            "additional_args": additional_args
+        }
+        logger.info(f"🌐 Searching Shodan: {query}")
+        result = hexstrike_client.safe_post("api/tools/shodan", data)
+        if result.get("success"):
+            result_count = result.get("result_count", 0)
+            logger.info(f"✅ Found {result_count} Shodan results")
+        else:
+            logger.error(f"❌ Shodan search failed")
+        return result
+
     return mcp
 
 def parse_args():
