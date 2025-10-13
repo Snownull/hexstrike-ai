@@ -13299,6 +13299,789 @@ def hakrawler():
         }), 500
 
 # ============================================================================
+# WIRELESS SECURITY TOOLS API ENDPOINTS
+# ============================================================================
+
+@app.route("/api/tools/aircrack-ng", methods=["POST"])
+def aircrack_ng():
+    """Execute Aircrack-ng suite for wireless network security assessment"""
+    try:
+        params = request.json
+        action = params.get("action", "")
+        interface = params.get("interface", "")
+        capture_file = params.get("capture_file", "")
+        bssid = params.get("bssid", "")
+        wordlist = params.get("wordlist", "/usr/share/wordlists/rockyou.txt")
+        channel = params.get("channel", "")
+        essid = params.get("essid", "")
+        additional_args = params.get("additional_args", "")
+        
+        if not action:
+            return jsonify({"error": "Action parameter is required"}), 400
+        
+        # Build command based on action
+        if action == "crack":
+            if not capture_file:
+                return jsonify({"error": "Capture file required for cracking"}), 400
+            command = f"aircrack-ng -w {wordlist}"
+            if bssid:
+                command += f" -b {bssid}"
+            command += f" {capture_file}"
+        elif action == "monitor":
+            command = f"airmon-ng start {interface}"
+        elif action == "deauth":
+            command = f"aireplay-ng --deauth 10 -a {bssid}"
+            if interface:
+                command += f" {interface}"
+        elif action == "airodump":
+            command = f"airodump-ng {interface}"
+            if channel:
+                command += f" -c {channel}"
+            if bssid:
+                command += f" --bssid {bssid}"
+        else:
+            return jsonify({"error": f"Unknown action: {action}"}), 400
+        
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"📡 Executing Aircrack-ng {action}")
+        result = execute_command(command)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in aircrack-ng endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/reaver", methods=["POST"])
+def reaver():
+    """Execute Reaver for WPS brute force attacks"""
+    try:
+        params = request.json
+        interface = params.get("interface", "")
+        bssid = params.get("bssid", "")
+        channel = params.get("channel", "")
+        delay = params.get("delay", 1)
+        timeout = params.get("timeout", 300)
+        additional_args = params.get("additional_args", "")
+        
+        if not interface or not bssid:
+            return jsonify({"error": "Interface and BSSID are required"}), 400
+        
+        command = f"reaver -i {interface} -b {bssid} -vv -d {delay}"
+        if channel:
+            command += f" -c {channel}"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🔓 Starting Reaver WPS attack on {bssid}")
+        result = execute_command(command, timeout=timeout)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in reaver endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/wifite", methods=["POST"])
+def wifite():
+    """Execute Wifite for automated wireless attacks"""
+    try:
+        params = request.json
+        interface = params.get("interface", "")
+        targets = params.get("targets", "")
+        attack_wep = params.get("attack_wep", True)
+        attack_wpa = params.get("attack_wpa", True)
+        attack_wps = params.get("attack_wps", True)
+        wordlist = params.get("wordlist", "")
+        additional_args = params.get("additional_args", "")
+        
+        command = "wifite"
+        if interface:
+            command += f" -i {interface}"
+        if targets:
+            command += f" --bssid {targets}"
+        if not attack_wep:
+            command += " --no-wep"
+        if not attack_wpa:
+            command += " --no-wpa"
+        if not attack_wps:
+            command += " --no-wps"
+        if wordlist:
+            command += f" --dict {wordlist}"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"⚡ Starting Wifite automated attack")
+        result = execute_command(command, timeout=600)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in wifite endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/bettercap", methods=["POST"])
+def bettercap():
+    """Execute Bettercap network attack and monitoring framework"""
+    try:
+        params = request.json
+        interface = params.get("interface", "")
+        action = params.get("action", "net.probe")
+        target = params.get("target", "")
+        caplet = params.get("caplet", "")
+        additional_args = params.get("additional_args", "")
+        
+        if not interface:
+            return jsonify({"error": "Interface is required"}), 400
+        
+        command = f"bettercap -iface {interface}"
+        if caplet:
+            command += f" -caplet {caplet}"
+        else:
+            command += f" -eval '{action}'"
+            if target:
+                command += f"; set arp.spoof.targets {target}; arp.spoof on"
+        
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🎯 Starting Bettercap {action}")
+        result = execute_command(command, timeout=300)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in bettercap endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+# ============================================================================
+# NETWORK ANALYSIS & PACKET CAPTURE TOOLS API ENDPOINTS
+# ============================================================================
+
+@app.route("/api/tools/tshark", methods=["POST"])
+def tshark():
+    """Execute TShark for network protocol analysis"""
+    try:
+        params = request.json
+        interface = params.get("interface", "")
+        capture_file = params.get("capture_file", "")
+        read_file = params.get("read_file", "")
+        display_filter = params.get("display_filter", "")
+        capture_filter = params.get("capture_filter", "")
+        packet_count = params.get("packet_count", 0)
+        duration = params.get("duration", 0)
+        output_format = params.get("output_format", "json")
+        additional_args = params.get("additional_args", "")
+        
+        if read_file:
+            command = f"tshark -r {read_file}"
+        elif interface:
+            command = f"tshark -i {interface}"
+            if capture_file:
+                command += f" -w {capture_file}"
+        else:
+            return jsonify({"error": "Interface or read_file required"}), 400
+        
+        if display_filter:
+            command += f" -Y '{display_filter}'"
+        if capture_filter:
+            command += f" -f '{capture_filter}'"
+        if packet_count > 0:
+            command += f" -c {packet_count}"
+        if duration > 0:
+            command += f" -a duration:{duration}"
+        if output_format == "json":
+            command += " -T json"
+        
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"📊 Starting TShark capture/analysis")
+        result = execute_command(command, timeout=duration + 30 if duration > 0 else 60)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in tshark endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/tcpdump", methods=["POST"])
+def tcpdump():
+    """Execute tcpdump for packet capture"""
+    try:
+        params = request.json
+        interface = params.get("interface", "")
+        capture_file = params.get("capture_file", "")
+        read_file = params.get("read_file", "")
+        filter_expression = params.get("filter_expression", "")
+        packet_count = params.get("packet_count", 0)
+        verbose = params.get("verbose", False)
+        additional_args = params.get("additional_args", "")
+        
+        if read_file:
+            command = f"tcpdump -r {read_file}"
+        elif interface:
+            command = f"tcpdump -i {interface}"
+            if capture_file:
+                command += f" -w {capture_file}"
+        else:
+            return jsonify({"error": "Interface or read_file required"}), 400
+        
+        if verbose:
+            command += " -vvv"
+        if packet_count > 0:
+            command += f" -c {packet_count}"
+        if filter_expression:
+            command += f" '{filter_expression}'"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🔍 Starting tcpdump capture")
+        result = execute_command(command, timeout=120)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in tcpdump endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/ettercap", methods=["POST"])
+def ettercap():
+    """Execute Ettercap for MITM attacks"""
+    try:
+        params = request.json
+        interface = params.get("interface", "")
+        targets = params.get("targets", "")
+        mitm_mode = params.get("mitm_mode", "arp")
+        filters = params.get("filters", "")
+        plugin = params.get("plugin", "")
+        additional_args = params.get("additional_args", "")
+        
+        if not interface:
+            return jsonify({"error": "Interface is required"}), 400
+        
+        command = f"ettercap -T -i {interface}"
+        if mitm_mode:
+            command += f" -M {mitm_mode}"
+        if filters:
+            command += f" -F {filters}"
+        if plugin:
+            command += f" -P {plugin}"
+        if targets:
+            command += f" /{targets}/"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🕵️ Starting Ettercap MITM attack")
+        result = execute_command(command, timeout=300)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in ettercap endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+# ============================================================================
+# EXPLOITATION & POST-EXPLOITATION TOOLS API ENDPOINTS
+# ============================================================================
+
+@app.route("/api/tools/searchsploit", methods=["POST"])
+def searchsploit():
+    """Search the Exploit Database"""
+    try:
+        params = request.json
+        query = params.get("query", "")
+        exact = params.get("exact", False)
+        json_output = params.get("json_output", True)
+        exclude = params.get("exclude", "")
+        case_sensitive = params.get("case_sensitive", False)
+        additional_args = params.get("additional_args", "")
+        
+        if not query:
+            return jsonify({"error": "Query parameter is required"}), 400
+        
+        command = f"searchsploit"
+        if exact:
+            command += " --exact"
+        if json_output:
+            command += " --json"
+        if exclude:
+            command += f" --exclude='{exclude}'"
+        if case_sensitive:
+            command += " --case"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        command += f" {query}"
+        
+        logger.info(f"🔎 Searching exploit database for: {query}")
+        result = execute_command(command)
+        
+        # Parse JSON output if requested
+        if json_output and result.get("success"):
+            try:
+                import json
+                result["exploits"] = json.loads(result["output"])
+            except:
+                pass
+        
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in searchsploit endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/beef-xss", methods=["POST"])
+def beef_xss():
+    """Execute BeEF (Browser Exploitation Framework)"""
+    try:
+        params = request.json
+        action = params.get("action", "start")
+        hook_url = params.get("hook_url", "")
+        target = params.get("target", "")
+        payload = params.get("payload", "")
+        additional_args = params.get("additional_args", "")
+        
+        if action == "start":
+            command = "beef-xss"
+        elif action == "status":
+            # Check if BeEF is running
+            command = "ps aux | grep beef"
+        else:
+            return jsonify({"error": f"Unknown action: {action}"}), 400
+        
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🥩 Starting BeEF XSS framework action: {action}")
+        result = execute_command(command, timeout=60)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in beef-xss endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/set", methods=["POST"])
+def social_engineer_toolkit():
+    """Execute Social-Engineer Toolkit"""
+    try:
+        params = request.json
+        attack_vector = params.get("attack_vector", "")
+        payload_type = params.get("payload_type", "")
+        target = params.get("target", "")
+        listener_ip = params.get("listener_ip", "")
+        listener_port = params.get("listener_port", 443)
+        additional_args = params.get("additional_args", "")
+        
+        # SET requires interactive mode, return configuration
+        logger.info(f"🎭 SET attack vector: {attack_vector}")
+        
+        return jsonify({
+            "success": True,
+            "message": "SET requires interactive mode. Use manual execution.",
+            "configuration": {
+                "attack_vector": attack_vector,
+                "payload_type": payload_type,
+                "target": target,
+                "listener_ip": listener_ip,
+                "listener_port": listener_port
+            }
+        })
+    except Exception as e:
+        logger.error(f"💥 Error in SET endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+# ============================================================================
+# WEB PROXY & ANONYMITY TOOLS API ENDPOINTS
+# ============================================================================
+
+@app.route("/api/tools/mitmproxy", methods=["POST"])
+def mitmproxy_tool():
+    """Execute mitmproxy for traffic interception"""
+    try:
+        params = request.json
+        mode = params.get("mode", "regular")
+        listen_port = params.get("listen_port", 8080)
+        target_host = params.get("target_host", "")
+        save_file = params.get("save_file", "")
+        script = params.get("script", "")
+        additional_args = params.get("additional_args", "")
+        
+        command = "mitmdump"  # Use mitmdump for non-interactive mode
+        command += f" -p {listen_port}"
+        
+        if mode == "reverse" and target_host:
+            command += f" --mode reverse:{target_host}"
+        elif mode == "transparent":
+            command += " --mode transparent"
+        elif mode == "socks":
+            command += " --mode socks5"
+        
+        if save_file:
+            command += f" -w {save_file}"
+        if script:
+            command += f" -s {script}"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🔀 Starting mitmproxy on port {listen_port}")
+        
+        # Return configuration for background execution
+        return jsonify({
+            "success": True,
+            "message": "Mitmproxy requires background execution",
+            "command": command,
+            "listen_port": listen_port
+        })
+    except Exception as e:
+        logger.error(f"💥 Error in mitmproxy endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/proxychains", methods=["POST"])
+def proxychains():
+    """Execute commands through proxychains"""
+    try:
+        params = request.json
+        command = params.get("command", "")
+        proxy_config = params.get("proxy_config", "/etc/proxychains.conf")
+        quiet = params.get("quiet", False)
+        additional_args = params.get("additional_args", "")
+        
+        if not command:
+            return jsonify({"error": "Command parameter is required"}), 400
+        
+        proxychains_cmd = f"proxychains4 -f {proxy_config}"
+        if quiet:
+            proxychains_cmd += " -q"
+        if additional_args:
+            proxychains_cmd += f" {additional_args}"
+        
+        proxychains_cmd += f" {command}"
+        
+        logger.info(f"🔗 Executing through proxychains: {command}")
+        result = execute_command(proxychains_cmd, timeout=120)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in proxychains endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+# ============================================================================
+# DATABASE ASSESSMENT TOOLS API ENDPOINTS
+# ============================================================================
+
+@app.route("/api/tools/sqlninja", methods=["POST"])
+def sqlninja():
+    """Execute sqlninja for SQL Server exploitation"""
+    try:
+        params = request.json
+        target = params.get("target", "")
+        database_type = params.get("database_type", "mssql")
+        test_mode = params.get("test_mode", True)
+        fingerprint = params.get("fingerprint", True)
+        upload_file = params.get("upload_file", "")
+        additional_args = params.get("additional_args", "")
+        
+        if not target:
+            return jsonify({"error": "Target parameter is required"}), 400
+        
+        command = f"sqlninja"
+        if test_mode:
+            command += " -m t"
+        if fingerprint:
+            command += " -m f"
+        if upload_file:
+            command += f" -m u -f {upload_file}"
+        
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"💉 Starting sqlninja attack on {target}")
+        result = execute_command(command, timeout=300)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in sqlninja endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/nosql-injection", methods=["POST"])
+def nosql_injection():
+    """Test for NoSQL injection vulnerabilities"""
+    try:
+        params = request.json
+        target = params.get("target", "")
+        database_type = params.get("database_type", "mongodb")
+        attack_type = params.get("attack_type", "injection")
+        payload = params.get("payload", "")
+        additional_args = params.get("additional_args", "")
+        
+        if not target:
+            return jsonify({"error": "Target parameter is required"}), 400
+        
+        logger.info(f"🔓 Testing NoSQL injection on {target}")
+        
+        # Use nosqlmap or custom testing
+        result = {
+            "success": True,
+            "target": target,
+            "database_type": database_type,
+            "attack_type": attack_type,
+            "message": "NoSQL injection testing requires specialized tools like nosqlmap"
+        }
+        
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in nosql-injection endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+# ============================================================================
+# PASSWORD & HASH TOOLS API ENDPOINTS
+# ============================================================================
+
+@app.route("/api/tools/cewl", methods=["POST"])
+def cewl():
+    """Generate custom wordlists from websites"""
+    try:
+        params = request.json
+        url = params.get("url", "")
+        depth = params.get("depth", 2)
+        min_word_length = params.get("min_word_length", 3)
+        output_file = params.get("output_file", "")
+        email_harvest = params.get("email_harvest", True)
+        additional_args = params.get("additional_args", "")
+        
+        if not url:
+            return jsonify({"error": "URL parameter is required"}), 400
+        
+        command = f"cewl {url} -d {depth} -m {min_word_length}"
+        if output_file:
+            command += f" -w {output_file}"
+        if email_harvest:
+            command += " -e"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"📝 Generating custom wordlist from {url}")
+        result = execute_command(command, timeout=180)
+        
+        # Count words if output file specified
+        if output_file and result.get("success"):
+            try:
+                with open(output_file, 'r') as f:
+                    word_count = len(f.readlines())
+                result["word_count"] = word_count
+            except:
+                pass
+        
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in cewl endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/rainbowcrack", methods=["POST"])
+def rainbowcrack():
+    """Execute RainbowCrack for rainbow table attacks"""
+    try:
+        params = request.json
+        hash_file = params.get("hash_file", "")
+        rainbow_table = params.get("rainbow_table", "")
+        hash_algorithm = params.get("hash_algorithm", "lm")
+        additional_args = params.get("additional_args", "")
+        
+        if not hash_file or not rainbow_table:
+            return jsonify({"error": "Hash file and rainbow table required"}), 400
+        
+        command = f"rcrack {rainbow_table} -l {hash_file}"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🌈 Starting RainbowCrack attack")
+        result = execute_command(command, timeout=600)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in rainbowcrack endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+# ============================================================================
+# POST-EXPLOITATION & TUNNELING TOOLS API ENDPOINTS
+# ============================================================================
+
+@app.route("/api/tools/weevely", methods=["POST"])
+def weevely():
+    """Execute Weevely web shell tool"""
+    try:
+        params = request.json
+        action = params.get("action", "generate")
+        url = params.get("url", "")
+        password = params.get("password", "")
+        output_file = params.get("output_file", "")
+        command = params.get("command", "")
+        additional_args = params.get("additional_args", "")
+        
+        if action == "generate":
+            if not password or not output_file:
+                return jsonify({"error": "Password and output_file required for generation"}), 400
+            weevely_cmd = f"weevely generate {password} {output_file}"
+        elif action == "connect":
+            if not url or not password:
+                return jsonify({"error": "URL and password required for connection"}), 400
+            weevely_cmd = f"weevely {url} {password}"
+            if command:
+                weevely_cmd += f" '{command}'"
+        else:
+            return jsonify({"error": f"Unknown action: {action}"}), 400
+        
+        if additional_args:
+            weevely_cmd += f" {additional_args}"
+        
+        logger.info(f"🕸️ Starting Weevely {action}")
+        result = execute_command(weevely_cmd, timeout=60)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in weevely endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/chisel", methods=["POST"])
+def chisel():
+    """Execute Chisel for TCP/UDP tunneling"""
+    try:
+        params = request.json
+        mode = params.get("mode", "client")
+        server = params.get("server", "")
+        local_port = params.get("local_port", 0)
+        remote = params.get("remote", "")
+        additional_args = params.get("additional_args", "")
+        
+        if mode == "server":
+            chisel_cmd = f"chisel server -p {local_port if local_port else 8080}"
+        elif mode == "client":
+            if not server:
+                return jsonify({"error": "Server address required for client mode"}), 400
+            chisel_cmd = f"chisel client {server}"
+            if remote:
+                chisel_cmd += f" {remote}"
+        else:
+            return jsonify({"error": f"Unknown mode: {mode}"}), 400
+        
+        if additional_args:
+            chisel_cmd += f" {additional_args}"
+        
+        logger.info(f"🔧 Starting Chisel tunnel in {mode} mode")
+        
+        # Return configuration for background execution
+        return jsonify({
+            "success": True,
+            "message": "Chisel requires background execution",
+            "command": chisel_cmd,
+            "mode": mode
+        })
+    except Exception as e:
+        logger.error(f"💥 Error in chisel endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+# ============================================================================
+# OSINT & RECONNAISSANCE TOOLS API ENDPOINTS
+# ============================================================================
+
+@app.route("/api/tools/maltego", methods=["POST"])
+def maltego():
+    """Execute Maltego transforms"""
+    try:
+        params = request.json
+        transform = params.get("transform", "")
+        entity = params.get("entity", "")
+        additional_args = params.get("additional_args", "")
+        
+        if not transform or not entity:
+            return jsonify({"error": "Transform and entity parameters required"}), 400
+        
+        logger.info(f"🔗 Executing Maltego transform: {transform}")
+        
+        # Maltego is typically GUI-based, return configuration
+        return jsonify({
+            "success": True,
+            "message": "Maltego transforms require GUI or API integration",
+            "transform": transform,
+            "entity": entity
+        })
+    except Exception as e:
+        logger.error(f"💥 Error in maltego endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/spiderfoot", methods=["POST"])
+def spiderfoot():
+    """Execute SpiderFoot for OSINT gathering"""
+    try:
+        params = request.json
+        target = params.get("target", "")
+        modules = params.get("modules", "all")
+        output_format = params.get("output_format", "json")
+        additional_args = params.get("additional_args", "")
+        
+        if not target:
+            return jsonify({"error": "Target parameter is required"}), 400
+        
+        command = f"spiderfoot -s {target}"
+        if modules != "all":
+            command += f" -m {modules}"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🕷️ Starting SpiderFoot OSINT on {target}")
+        result = execute_command(command, timeout=300)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in spiderfoot endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/recon-ng", methods=["POST"])
+def recon_ng():
+    """Execute Recon-ng framework"""
+    try:
+        params = request.json
+        workspace = params.get("workspace", "default")
+        target = params.get("target", "")
+        module = params.get("module", "")
+        additional_args = params.get("additional_args", "")
+        
+        if not workspace:
+            return jsonify({"error": "Workspace parameter is required"}), 400
+        
+        command = f"recon-ng -w {workspace}"
+        if module and target:
+            command += f" -m {module} -o TARGET={target}"
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🔍 Starting Recon-ng on workspace {workspace}")
+        result = execute_command(command, timeout=180)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in recon-ng endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+@app.route("/api/tools/shodan", methods=["POST"])
+def shodan():
+    """Search Shodan for Internet-connected devices"""
+    try:
+        params = request.json
+        query = params.get("query", "")
+        facets = params.get("facets", "")
+        limit = params.get("limit", 100)
+        additional_args = params.get("additional_args", "")
+        
+        if not query:
+            return jsonify({"error": "Query parameter is required"}), 400
+        
+        command = f"shodan search --limit {limit}"
+        if facets:
+            command += f" --facets {facets}"
+        command += f" '{query}'"
+        
+        if additional_args:
+            command += f" {additional_args}"
+        
+        logger.info(f"🌐 Searching Shodan: {query}")
+        result = execute_command(command, timeout=60)
+        
+        # Try to parse output
+        if result.get("success"):
+            try:
+                lines = result["output"].split("\n")
+                result["result_count"] = len([l for l in lines if l.strip()])
+            except:
+                pass
+        
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"💥 Error in shodan endpoint: {str(e)}")
+        return jsonify({"error": f"Server error: {str(e)}"}), 500
+
+# ============================================================================
 # ADVANCED VULNERABILITY INTELLIGENCE API ENDPOINTS (v6.0 ENHANCEMENT)
 # ============================================================================
 
