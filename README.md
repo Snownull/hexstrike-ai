@@ -10,11 +10,11 @@
 [![Security](https://img.shields.io/badge/Security-Penetration%20Testing-red.svg)](https://github.com/0x4m4/hexstrike-ai)
 [![MCP](https://img.shields.io/badge/MCP-Compatible-purple.svg)](https://github.com/0x4m4/hexstrike-ai)
 [![Version](https://img.shields.io/badge/Version-6.0.0-orange.svg)](https://github.com/0x4m4/hexstrike-ai/releases)
-[![Tools](https://img.shields.io/badge/Security%20Tools-150%2B-brightgreen.svg)](https://github.com/0x4m4/hexstrike-ai)
+[![Tools](https://img.shields.io/badge/Security%20Tools-180%2B-brightgreen.svg)](https://github.com/0x4m4/hexstrike-ai)
 [![Agents](https://img.shields.io/badge/AI%20Agents-12%2B-purple.svg)](https://github.com/0x4m4/hexstrike-ai)
 [![Stars](https://img.shields.io/github/stars/0x4m4/hexstrike-ai?style=social)](https://github.com/0x4m4/hexstrike-ai)
 
-**Advanced AI-powered penetration testing framework with 150+ security tools and 12+ autonomous AI agents**
+**Advanced AI-powered penetration testing framework with 180+ security tools and 12+ autonomous AI agents**
 
 [📋 What's New](#whats-new-in-v60) • [🏗️ Architecture](#architecture-overview) • [🚀 Installation](#installation) • [🛠️ Features](#features) • [🤖 AI Agents](#ai-agents) • [📡 API Reference](#api-reference)
 
@@ -42,7 +42,8 @@
 
 ### Major Enhancements
 
-- **150+ Security Tools** - Comprehensive security testing arsenal
+- **180+ Security Tools** - Comprehensive security testing arsenal including advanced Kali Linux tools
+- **22 New Advanced Tools** - Wireless security, network analysis, exploitation, OSINT capabilities
 - **12+ AI Agents** - Autonomous decision-making and workflow management
 - **Intelligent Decision Engine** - AI-powered tool selection and parameter optimization
 - **Modern Visual Engine** - Real-time dashboards and progress tracking
@@ -65,6 +66,17 @@
 - **GracefulDegradation** - Fault-tolerant operation
 
 ### New Security Tools
+
+- **Wireless Security**: Aircrack-ng, Reaver, Wifite, Bettercap - Complete wireless penetration testing
+- **Network Analysis**: TShark, Tcpdump, Ettercap - Deep packet inspection and MITM attacks
+- **Exploitation**: SearchSploit, BeEF-XSS, SET - Exploit discovery and social engineering
+- **Web Proxy**: Mitmproxy, Proxychains - Traffic interception and anonymity
+- **Database**: SQLNinja, NoSQL injection tools - Database security testing
+- **Password Tools**: CeWL, RainbowCrack - Custom wordlists and rainbow tables
+- **Post-Exploitation**: Weevely, Chisel - Web shells and tunneling
+- **OSINT**: Maltego, SpiderFoot, Recon-ng, Shodan - Intelligence gathering
+
+### Existing Tools Enhanced
 
 - **Network Security**: Rustscan, Masscan, AutoRecon, NetExec, Responder
 - **Web Application**: Katana, HTTPx, Feroxbuster, Arjun, ParamSpider, X8, Jaeles, Dalfox
@@ -650,12 +662,21 @@ Configure VS Code settings in `.vscode/settings.json`:
 
 ### MCP Tools
 
-**Network Security Tools:**
+**Wireless Security Tools:**
+- `aircrack_ng()` - Wireless network security assessment suite
+- `reaver_wps_attack()` - WPS brute force attacks
+- `wifite_automated_attack()` - Automated wireless network attacks
+- `bettercap_framework()` - Network attack and monitoring framework
+
+**Network Security & Analysis Tools:**
 - `nmap_scan()` - Advanced Nmap scanning with optimization
 - `rustscan_scan()` - Ultra-fast port scanning
 - `masscan_scan()` - High-speed port scanning
 - `autorecon_scan()` - Comprehensive reconnaissance
 - `amass_enum()` - Subdomain enumeration and OSINT
+- `tshark_capture()` - Network protocol analysis with Wireshark CLI
+- `tcpdump_capture()` - Command-line packet capture and analysis
+- `ettercap_mitm()` - Man-in-the-middle attack tool
 
 **Web Application Tools:**
 - `gobuster_scan()` - Directory and file enumeration
@@ -664,6 +685,26 @@ Configure VS Code settings in `.vscode/settings.json`:
 - `nuclei_scan()` - Vulnerability scanning with templates
 - `sqlmap_scan()` - SQL injection testing
 - `wpscan_scan()` - WordPress security assessment
+- `mitmproxy_intercept()` - Interactive TLS-capable HTTP proxy
+- `proxychains_execute()` - Proxy chains for anonymity
+
+**Exploitation & Post-Exploitation Tools:**
+- `searchsploit_query()` - Exploit database search
+- `beef_xss_framework()` - Browser exploitation framework
+- `social_engineer_toolkit()` - Social engineering attacks
+- `weevely_webshell()` - Web shell generation and management
+- `chisel_tunnel()` - Fast TCP/UDP tunneling
+
+**Database Assessment Tools:**
+- `sqlninja_attack()` - SQL Server exploitation
+- `nosql_injection_test()` - NoSQL injection testing (MongoDB, CouchDB, Redis)
+
+**Password & Hash Tools:**
+- `cewl_wordlist_generator()` - Custom wordlist generation from websites
+- `rainbowcrack_attack()` - Rainbow table password cracking
+- `hydra_attack()` - Network login brute forcing
+- `hashcat_crack()` - GPU-accelerated password cracking
+- `john_crack()` - Advanced password hash cracking
 
 **Binary Analysis Tools:**
 - `ghidra_analyze()` - Software reverse engineering
@@ -671,6 +712,12 @@ Configure VS Code settings in `.vscode/settings.json`:
 - `gdb_debug()` - GNU debugger with exploit development
 - `pwntools_exploit()` - CTF framework and exploit development
 - `angr_analyze()` - Binary analysis with symbolic execution
+
+**OSINT & Reconnaissance Tools:**
+- `maltego_transform()` - Link analysis and OSINT
+- `spiderfoot_osint()` - Automated OSINT gathering
+- `recon_ng_framework()` - Web reconnaissance framework
+- `shodan_search()` - Internet-connected device search
 
 **Cloud Security Tools:**
 - `prowler_assess()` - AWS/Azure/GCP security assessment
@@ -691,6 +738,21 @@ Configure VS Code settings in `.vscode/settings.json`:
 ---
 
 ## Usage Examples
+
+#### **📡 Wireless Network Security Assessment**
+
+```
+User: "Test the security of wireless networks in my area"
+
+AI Agent: "I'll perform a comprehensive wireless security assessment:
+1. Starting wireless interface in monitor mode with aircrack-ng...
+2. Discovering nearby access points and analyzing security...
+3. Testing WPS vulnerabilities with reaver on enabled targets...
+4. Running automated attacks with wifite for comprehensive coverage...
+5. Analyzing captured handshakes and performing dictionary attacks...
+
+[Detailed wireless security report with vulnerabilities and recommendations]"
+```
 
 #### **🕵️ Autonomous Penetration Testing**
 
@@ -720,6 +782,21 @@ AI Agent: "I'll test for XSS vulnerabilities:
 [Detailed vulnerability report with proof-of-concepts]"
 ```
 
+#### **🔓 Exploitation and Post-Exploitation**
+
+```
+User: "Search for exploits for Apache 2.4.49 and establish persistence"
+
+AI Agent: "I'll search exploits and establish persistence:
+1. Searching exploit database with searchsploit for Apache 2.4.49...
+2. Found CVE-2021-41773 - Path Traversal vulnerability...
+3. Generating custom payload and testing exploitation...
+4. Establishing web shell with weevely for persistent access...
+5. Setting up reverse tunnel with chisel for secure C2...
+
+[Complete exploitation report with IOCs and remediation steps]"
+```
+
 #### **🌐 Advanced API Security Testing**
 
 ```
@@ -732,6 +809,21 @@ AI Agent: "I'll perform a comprehensive GraphQL security audit:
 4. Examining authentication bypass techniques...
 
 [Complete API security assessment with recommendations]"
+```
+
+#### **🕵️ OSINT and Reconnaissance**
+
+```
+User: "Gather intelligence on target-company.com using OSINT"
+
+AI Agent: "I'll perform comprehensive OSINT gathering:
+1. Using SpiderFoot to automate data collection from 200+ sources...
+2. Running Recon-ng modules for social media and breach data...
+3. Searching Shodan for Internet-exposed assets...
+4. Analyzing relationships with Maltego transforms...
+5. Generating custom wordlists with CeWL for password attacks...
+
+[Complete intelligence dossier with discovered assets and potential entry points]"
 ```
 
 #### **🏆 CTF Challenge Solving**
